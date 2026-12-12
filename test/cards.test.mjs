@@ -192,3 +192,35 @@ test("the editor writes only what differs from the defaults", () => {
   form.listeners["value-changed"]({ detail: { value: { type: "custom:mailbox-card", show_week: true, entity: "binary_sensor.mailbox_vibration" } } });
   assert.deepEqual(json(out), { type: "custom:mailbox-card", entity: "binary_sensor.mailbox_vibration" });
 });
+
+test("an editor drawn before its language's translations were in is relabelled once they are (same config)", () => {
+  const fr = mb.MB_I18N.fr;
+  const saved = { ...fr };
+  // The French texts not loaded yet: the table holds none of its own (English shows through).
+  for (const k of Object.keys(fr)) delete fr[k];
+  try {
+    const ed = new (mb.customElements.get("mailbox-card-editor"))();
+    const config = { type: "custom:mailbox-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const form = ed.children[0];
+    const first = form.schema;
+    const label = form.computeLabel;
+    Object.assign(fr, saved);
+    // The redraw of the split translations: setConfig with the same config object.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, first, "schema rebuilt");
+    assert.notEqual(form.computeLabel, label, "label function set again");
+  } finally {
+    Object.assign(fr, saved);
+  }
+});
+
+test("charter: no filled button, 10 px tiles", () => {
+  const css = cards["mailbox-card"].styles.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (sel) => css.match(new RegExp(`(?:^|[}\\s])${sel.replace(/[.()]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(rule(".pb"), /background: transparent;/);
+  assert.match(rule(".pb"), /border: 1px solid color-mix\(in srgb, var\(--c\) 60%, transparent\)/);
+  assert.match(rule(".pb"), /border-radius: 18px;/);
+  assert.match(rule(".xt"), /border-radius: 10px;/);
+});

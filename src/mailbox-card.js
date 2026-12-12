@@ -414,12 +414,14 @@ class MailboxCard extends RcCard {
     .hh { font-size: 22px; font-weight: 500; line-height: 1.15; color: var(--primary-text-color); }
     .hl { font-size: 14px; color: var(--secondary-text-color); }
     .wt { font-size: 13px; font-weight: 500; color: color-mix(in srgb, var(--c) 62%, var(--primary-text-color, #212121)); }
+    /* The main action, never filled (ha-* charter): an outline in the state colour on a see-through face. */
     .pb { all: unset; box-sizing: border-box; cursor: pointer; align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 16px;
-          border-radius: 999px; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--c) 50%, var(--primary-text-color, #212121)); background: color-mix(in srgb, var(--c) 15%, transparent); }
-    .pb:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+          border-radius: 18px; font-size: 13px; font-weight: 500; background: transparent; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+          color: color-mix(in srgb, var(--c) 40%, var(--primary-text-color, #212121)); }
+    .pb:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
     .pb:focus-visible, .xt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .xt { all: unset; box-sizing: border-box; cursor: pointer; min-width: 0; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
+    .xt { all: unset; box-sizing: border-box; cursor: pointer; min-width: 0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .xl { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .xv { font-size: 18px; font-weight: 500; line-height: 1.15; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

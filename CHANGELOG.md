@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6 - 2026-12-12
+
+### Fixes
+- Translations: a card built before its language file had loaded (masonry view, cached view, cold start of the companion app) is now redrawn in its language too, attached to the page or not. A language file that fails to load is fetched again (after 1, 2, 4, 8 then 16 s), and the language picked in Home Assistant is preloaded along with the page's. The visual editors relabel their fields once the translations are in.
+- Collect button: an outline in the state colour on a see-through face, no longer filled (ha-* charter), 18 px radius and 13 px text; the detail tiles use the 10 px tile radius.
+
 ## 1.0.5 - 2026-12-10
 
 ### Fixes
