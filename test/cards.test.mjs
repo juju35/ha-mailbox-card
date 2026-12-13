@@ -174,6 +174,23 @@ test("mini card: the chips and the week on the banner, and the zoom to the full 
   assert.match(card.shadowRoot.innerHTML, /class="box hero"/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", async () => {
+  for (const extra of [{}, { illustration: true }]) {
+    const c = await make("mailbox-mini-card", { ...MAIL, ...extra });
+    assert.match(c.shadowRoot.innerHTML, /class="banner/, JSON.stringify(extra));
+  }
+  const card = await make("mailbox-mini-card", { ...MAIL, ...{ illustration: false } });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<span class="st" title="Mail">/);
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /class="box hero"/);
+});
+
 test("translations: every language has every English key", () => {
   const en = Object.keys(mb.MB_I18N.en);
   for (const [lang, table] of Object.entries(mb.MB_I18N)) assert.deepEqual(en.filter((k) => !(k in table)), [], lang);

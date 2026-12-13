@@ -565,6 +565,11 @@ class MailboxMiniCard extends rcMini(MailboxCard, "mailbox-mini-card", "") {
     const n = m.parcels.length;
     const chips = chip(first, m.id) + (n ? chip(this._tn("parcels", n), m.pid) : "");
     const c = this._config;
+    // `illustration: false`: the plain mini card, like the full card's plain header.
+    if (c.illustration === false) {
+      this._paintMini({ level: m.state, icon: MB_ICONS[m.state], status: m.none ? "" : status, chips });
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn">${this._banner(m, `<div class="rs">${chips}</div>`, m.none ? "" : status, m.none ? "" : this._week(m, " wkm"))}</ha-card>`;
     const root = this.shadowRoot;
