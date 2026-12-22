@@ -39,7 +39,7 @@ An illustrated Lovelace card for a **connected mailbox**: the flag goes up when 
 - **Collected**: by the collection door's sensor (opening it collects the mail; the taps it causes on the flap are not mail), or with the **Collected** button, which presses an `input_button` (or sets an `input_datetime` to now)
 - **Parcels expected today** from the [Parcel](https://github.com/juju35/ha-parcel) integration, found by itself: out for delivery, expected or delivered today, with the carrier and the time window
 - **The last 7 days**: a cell per day, red when mail came, its time in the tooltip, and the number of days with mail
-- **Illustrated header**: a picket fence and the mailbox on its post, its red flag up while mail waits (rising, animated), by day and by night
+- **Illustrated header**: a village street with the mailbox on its post in front of a picket fence; while mail waits, its door is open on the letters, its red flag is up (rising, animated) and the postman rides away; by day and by night
 - **Mini card**: since when mail waits (or the last mail) and the parcels as chips, the last 7 days on the banner; its zoom button opens the full card in place
 - **Tap a tile** to open its sensor's history
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
