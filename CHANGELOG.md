@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a village street, day and night: houses, trees and a picket fence, with the mailbox on its post in front.
+- While mail waits, the mailbox is open on its letters, the red flag rises and the postman rides away on his bicycle. Once collected, the door is closed and the flag down.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.0.7 - 2026-12-13
 
 ### Fixes

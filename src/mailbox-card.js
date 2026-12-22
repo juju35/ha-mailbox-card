@@ -12,15 +12,86 @@ const MB_LOOP = 3;
 const MB_REFRESH = 5 * 60 * 1000;
 
 // ── Banner ───────────────────────────────────────────────────────────────────
-// The illustrated header's scene: 200 × 80, drawn to the banner's right edge. A white picket fence, the mailbox on
-// its post, its red flag up while mail waits (rising, when animated), a bush. By night, the same in the dark.
+// The illustrated header's scene: 230 × 80 (x 200 to 430), drawn from the banner's right edge and fading in after the
+// text. A village street, the mailbox on its post in front of a picket fence. While mail waits, its door is open on the
+// letters, its red flag is up (rising, when animated) and the postman rides away; else the door is closed and the flag
+// down. By night, the same in the dark, the windows lit. No ids, so that two cards on a page never share one.
 const mbScene = ({ night, up, animate }) => {
-  const fence = night ? ["#3a4250", "#2a303a"] : ["#ffffff", "#d6dbe0"];
-  const pickets = Array.from({ length: 12 }, (_, i) => `<path d="M${i * 18} 80 V44 l5 -6 l5 6 V80 Z"/>`).join("");
-  return `<g fill="${fence[0]}" stroke="${fence[1]}">${pickets}<rect x="0" y="52" width="200" height="4"/></g>
-    <rect x="104" y="40" width="8" height="40" fill="${night ? "#4a3a30" : "#8a5a3b"}"/>
-    ${mbBox({ x: 86, y: 22, s: 1, night, up, animate })}
-    <circle cx="170" cy="58" r="9" fill="${night ? "#2c4a34" : "#5aa83c"}"/><circle cx="182" cy="62" r="7" fill="${night ? "#335a3c" : "#6fbe4e"}"/>`;
+  const k = (day, dark) => (night ? dark : day);
+  const foot = "370 41";
+  const turn = up && animate ? `<animateTransform attributeName="transform" type="rotate" values="-90 ${foot};-90 ${foot};0 ${foot};0 ${foot}" keyTimes="0;.2;.45;1" dur="${MB_LOOP}s" repeatCount="indefinite"/>` : "";
+  return `${night ? `<circle cx="404" cy="17" r="19.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="404" cy="17" r="6.5" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="402" cy="15.5" r="1.56"/><circle cx="406.2" cy="18.4" r="1.95"/><circle cx="403.4" cy="20.4" r="0.97"/></g>` : `<circle cx="404" cy="17" r="22.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="404" cy="17" r="7.5" fill="#ffb400"/>`}
+    <g transform="translate(246 17) scale(0.7)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g>
+    <g transform="translate(338 14) scale(0.55)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g>
+    <path d="M0 74Q70 62 140 68T268 56T372 58T430 52V90H0Z" fill="${k("#b2daa4", "#214250")}"/>
+    <path d="M0 82Q110 74 200 76T330 70T430 73V90H0Z" fill="${k("#85c366", "#1e4536")}"/>
+    <rect x="230" y="42" width="34" height="30" fill="${k("#f9dcb3", "#5d4e39")}"/>
+    <path d="M226 43L247 27L268 43Z" fill="${k("#6b8fb5", "#3b516b")}"/>
+    <rect x="235" y="48" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M239.5 48V57M235 52.5H244" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="250" y="48" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M254.5 48V57M250 52.5H259" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="40" width="36" height="32" fill="${k("#cce5d1", "#3c5442")}"/>
+    <path d="M282 41L304 25L326 41Z" fill="${k("#b9553a", "#5f3226")}"/>
+    <rect x="291" y="46" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M295.5 46V55M291 50.5H300" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="308" y="46" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M312.5 46V55M308 50.5H317" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="382" y="42" width="36" height="30" fill="${k("#e8c8de", "#533c4d")}"/>
+    <path d="M378 43L400 27L422 43Z" fill="${k("#59636f", "#333c47")}"/>
+    <rect x="387" y="48" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M391.5 48V57M387 52.5H396" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="404" y="48" width="9" height="9" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.6"/>
+    <path d="M408.5 48V57M404 52.5H413" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(274 74) scale(0.7)"><ellipse cx="0" cy="0" rx="13" ry="2" fill="#0b2239" opacity=".2"/><path d="M-1.8 0L-1.2 -17H1.2L1.8 0Z" fill="${k("#6e4027", "#4a3020")}"/><g fill="${k("#8cbf34", "#305b3d")}"><circle cx="-8" cy="-22" r="8"/><circle cx="8" cy="-21" r="8.5"/><circle cx="-4" cy="-31" r="9"/><circle cx="6" cy="-32" r="8"/><circle cx="0" cy="-24" r="9"/></g><path d="M0 -14V-28M0 -20L-5 -25M0 -22L5 -27" stroke="${k("#6e4027", "#4a3020")}" stroke-width="1.3" stroke-linecap="round"/><g fill="none" stroke="${k("#d3ea7a", "#5c8f60")}" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M-10 -34a7 7 0 0 1 5 -4.5M3 -38a6 6 0 0 1 6 0M-14 -25a6 6 0 0 1 2 -3"/></g></g>
+    <g transform="translate(426 74) scale(0.8)"><ellipse cx="0" cy="0" rx="13" ry="2" fill="#0b2239" opacity=".2"/><path d="M-1.8 0L-1.2 -17H1.2L1.8 0Z" fill="${k("#6e4027", "#4a3020")}"/><g fill="${k("#8cbf34", "#305b3d")}"><circle cx="-8" cy="-22" r="8"/><circle cx="8" cy="-21" r="8.5"/><circle cx="-4" cy="-31" r="9"/><circle cx="6" cy="-32" r="8"/><circle cx="0" cy="-24" r="9"/></g><path d="M0 -14V-28M0 -20L-5 -25M0 -22L5 -27" stroke="${k("#6e4027", "#4a3020")}" stroke-width="1.3" stroke-linecap="round"/><g fill="none" stroke="${k("#d3ea7a", "#5c8f60")}" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M-10 -34a7 7 0 0 1 5 -4.5M3 -38a6 6 0 0 1 6 0M-14 -25a6 6 0 0 1 2 -3"/></g></g>
+    ${up ? `<g stroke="${k("#59636f", "#9fb0c8")}" fill="none" stroke-width="1.6"><circle cx="243" cy="75" r="6"/><circle cx="265" cy="75" r="6"/><path d="M243 75l6 -9h12l4 9M249 66l5 9l7 -9M261 66l-1 -4h4"/></g>
+      <rect x="258" y="57" width="12" height="7" fill="#ffc531" rx="1"/>
+      <g transform="translate(250 66)"><path d="M-3 0l2 -11q1 -2 4 -1l3 9Z" fill="#1c4f9c"/><path d="M3 -10l7 5" stroke="#1c4f9c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2" cy="-16" r="3.6" fill="#f0c09a"/><path d="M-2 -17a4 4 0 0 1 8 -.5h2v1.5Z" fill="#1c4f9c"/><path d="M0 0l4 6" stroke="#33476b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
+    <g fill="${k("#fff", "#aeb8c6")}" stroke="${k("#cfd8df", "#7b8797")}" stroke-width=".7"><path d="M288 80V54l3 -4l3 4V80Z"/><path d="M297 80V54l3 -4l3 4V80Z"/><path d="M306 80V54l3 -4l3 4V80Z"/><path d="M315 80V54l3 -4l3 4V80Z"/><path d="M324 80V54l3 -4l3 4V80Z"/><path d="M333 80V54l3 -4l3 4V80Z"/><path d="M342 80V54l3 -4l3 4V80Z"/><path d="M351 80V54l3 -4l3 4V80Z"/><path d="M360 80V54l3 -4l3 4V80Z"/><path d="M369 80V54l3 -4l3 4V80Z"/><path d="M378 80V54l3 -4l3 4V80Z"/><path d="M387 80V54l3 -4l3 4V80Z"/><path d="M396 80V54l3 -4l3 4V80Z"/><path d="M405 80V54l3 -4l3 4V80Z"/><path d="M414 80V54l3 -4l3 4V80Z"/><path d="M423 80V54l3 -4l3 4V80Z"/><path d="M432 80V54l3 -4l3 4V80Z"/></g>
+    <rect x="284" y="58" width="146" height="3" fill="${k("#fff", "#aeb8c6")}"/>
+    <rect x="284" y="71" width="146" height="3" fill="${k("#fff", "#aeb8c6")}"/>
+    <rect x="346" y="52" width="7" height="28" fill="${k("#8a5a3b", "#5b4130")}"/>
+    <path d="M326 52V36q0 -11 11 -11h26q11 0 11 11V52Z" fill="#387acc"/>
+    ${
+      up
+        ? `<path d="M326 52V36q0 -11 11 -11t11 11V52Z" fill="#1c4f9c"/>
+          <path d="M329 50V37q0 -8 8 -8t8 8V50Z" fill="#0f2f63"/>
+          <rect x="328" y="38" width="17" height="11" fill="#fff" rx="0.8" transform="rotate(-6 336 44)"/>
+          <path d="M329 39l8 5.5l8 -7" stroke="#b9c5d1" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="332" y="34" width="14" height="10" fill="#ffe9a8" rx="0.8" transform="rotate(8 338 39)" stroke="#e0c070" stroke-width=".6"/>`
+        : `<path d="M326 52V36q0 -11 11 -11t11 11V52Z" fill="#2f6fd0"/>
+          <path d="M329 50V37q0 -8 8 -8t8 8V50Z" fill="none" stroke="#8fb8f0" stroke-width="1"/>
+          <path d="M334 40h6" stroke="#dfe9f8" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    }
+    <path d="M354 34h12" stroke="#cfe3fb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g${up ? "" : ` transform="rotate(-90 ${foot})"`}><path d="M370 41V14" stroke="#8b98a8" stroke-width="2.4" stroke-linecap="round"/><rect x="370" y="13" width="15" height="9" fill="#e5383b" rx="1"/>${turn}</g>
+    <path d="M318 81v-4" stroke="${k("#4d9438", "#3d7a55")}" stroke-width=".8"/>
+    <circle cx="318" cy="76.4" r="1.5" fill="#ff6f91" opacity="${k("1", "0.6")}"/>
+    <circle cx="318" cy="76.4" r=".55" fill="#fff3b0"/>
+    <path d="M384 81v-4" stroke="${k("#4d9438", "#3d7a55")}" stroke-width=".8"/>
+    <circle cx="384" cy="76.4" r="1.5" fill="#ffd166" opacity="${k("1", "0.6")}"/>
+    <circle cx="384" cy="76.4" r=".55" fill="#fff3b0"/>
+    <path d="M392 81v-4" stroke="${k("#4d9438", "#3d7a55")}" stroke-width=".8"/>
+    <circle cx="392" cy="76.4" r="1.5" fill="#ff6f91" opacity="${k("1", "0.6")}"/>
+    <circle cx="392" cy="76.4" r=".55" fill="#fff3b0"/>`;
+};
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".room")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
 
 // The mailbox: a rounded box, its door, the letters inside when there is mail (`letters`), its flag on the side, up
@@ -278,13 +349,13 @@ class MailboxCard extends RcCard {
   }
 
   // The illustrated header: the badge (the state's icon, in the state's colour), the title and `sub` on the sky at the
-  // left, the fence and the mailbox at the right (`right`: something else in their place), a 10 px gravel strip.
+  // left, the street and the mailbox at the right (`right`: something else in their place), a 10 px lawn strip.
   _banner(m, sub, pill = "", right = null) {
     const c = this._config;
     const nav = c.navigation_path;
     const night = this._night();
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
-    const scene = right ?? `<svg class="room" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${mbScene({ night, up: m.state === "mail", animate: this._animate() })}</svg>`;
+    const scene = right ?? `<svg class="room" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${mbScene({ night, up: m.state === "mail", animate: this._animate() })}</svg>`;
     return `
       <div class="banner${night ? " night" : ""}">
         <div class="head${nav ? " nav" : ""}"${nav ? ' role="link" tabindex="0"' : ""}>
@@ -302,6 +373,7 @@ class MailboxCard extends RcCard {
       const banner = row.closest(".banner");
       mbPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
     }
+    fitScene(this.shadowRoot, ".head :is(.title, .subt, .bpill, .rs)", 0.5);
   }
 
   _sub(m) {
@@ -447,12 +519,12 @@ class MailboxCard extends RcCard {
       .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tiles > :nth-child(3):last-child { grid-column: 1 / -1; }
     }
-    /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the fence and the mailbox at the
-       right, a 10 px gravel strip at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
+    /* Illustrated header (banner): 90 px, edge to edge, the title on the sky, the street and the mailbox at the
+       right, a 10 px lawn strip at the bottom. The badge's icon is in the state's colour, grey when idle, by day and night. */
     .banner { position: relative; display: flex; height: 90px; margin: -12px -12px 0; overflow: hidden;
-              background: linear-gradient(180deg, #e3f1fb 0%, #d1e8f5 100%);
+              background: linear-gradient(180deg, #e3f2fd 0%, #9fd0f5 100%);
               --bt: #0d2a45; --bs: #3b5b78; --ic: color-mix(in srgb, var(--c) 85%, #10283f); --sw: min(200px, 56%); }
-    .banner.night { background: linear-gradient(180deg, #142339 0%, #1d3150 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
+    .banner.night { background: linear-gradient(180deg, #14233f 0%, #294468 100%); --bt: #fff; --bs: rgba(255,255,255,.78); --ic: color-mix(in srgb, var(--c) 72%, #fff); }
     .lvl-offline .banner, .lvl-none .banner { --ic: #6b7680; }
     .lvl-offline .banner.night, .lvl-none .banner.night { --ic: #a7b0b8; }
     .banner .head { position: relative; z-index: 1; flex: 1; min-width: 0; height: 80px; box-sizing: border-box;
@@ -462,9 +534,12 @@ class MailboxCard extends RcCard {
     .banner.night .badge { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
     .banner .title { color: var(--bt); }
     .banner .subt { color: var(--bs); font-size: 13px; }
-    .banner .room { position: absolute; right: 0; bottom: 10px; width: var(--sw); height: calc(80px * var(--sk, 1)); }
-    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #b9ad9a 0 30px, #a99c87 30px 32px); }
-    .banner.night .ground { background: repeating-linear-gradient(90deg, #3a3631 0 30px, #2e2b27 30px 32px); }
+    /* --sw is the width the text leaves the picture, which fades in after it; --sk its scale. */
+    .banner .room { position: absolute; right: 0; bottom: 10px; width: calc(230px * var(--sk, 1)); height: calc(80px * var(--sk, 1)); overflow: hidden;
+                    -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px), #000 calc(100% - var(--sf2, 0px)), transparent); }
+    .banner:has(.zoom) .room { right: 26px; --sf2: 14px; }
+    .banner .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #6fbf4b 0 22px, #5fb03e 22px 44px); }
+    .banner.night .ground { background: repeating-linear-gradient(90deg, #2a5f3d 0 22px, #245433 22px 44px); }
     /* The mini card's expand / collapse button: 24 px, frosted, 5 px from the banner's top right corner. */
     .banner .zoom { position: absolute; z-index: 2; top: 5px; right: 5px; width: 24px; height: 24px; margin: 0; color: #33506b;
                     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
@@ -502,15 +577,15 @@ class MailboxCard extends RcCard {
     /* The mini card: the banner alone, its readings as chips on the sky. */
     ha-card.bn { padding: 0; }
     ha-card.bn > .banner { margin: 0; --sw: min(200px, 46%); }
-    /* Narrower cards: the fence is drawn smaller (75 %, 62 %, then 50 % of its height, its left part cropped). */
-    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; --sk: .75; } }
-    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .62; } }
-    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .5; } }
+    /* Narrower cards: the street is drawn smaller (75 %, then 55 % of its height). */
+    @container (max-width: 420px) { .banner, ha-card.bn > .banner { --sw: 150px; } }
+    @container (max-width: 340px) { .banner, ha-card.bn > .banner { --sw: 112px; --sk: .75; } }
+    @container (max-width: 260px) { .banner, ha-card.bn > .banner { --sw: 70px; --sk: .55; } }
     /* The chips that do not fit wrap to a second line, hidden: never a chip cut to "R…". */
     .banner .rs { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; margin: 3px 0 0 -2px; min-width: 0; overflow: hidden; }
     .banner .r { flex: none; line-height: 20px; padding: 0 7px; color: var(--bt); background: rgba(255,255,255,.62); }
     .banner.night .r { background: rgba(10,20,40,.4); }
-    /* The mini card's week: on the banner's right, in place of the fence. */
+    /* The mini card's week: on the banner's right, in place of the street. */
     .banner .wk.wkm { position: absolute; right: 34px; bottom: 18px; width: min(150px, 34%); gap: 3px; }
     .banner .wk.wkm .wc { height: 22px; border-radius: 5px; background: rgba(59,91,120,.3); }
     .banner.night .wk.wkm .wc { background: rgba(255,255,255,.28); }
