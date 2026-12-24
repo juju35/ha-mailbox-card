@@ -241,3 +241,12 @@ test("charter: no filled button, 10 px tiles", () => {
   assert.match(rule(".pb"), /border-radius: 18px;/);
   assert.match(rule(".xt"), /border-radius: 10px;/);
 });
+
+test("the header: the mailbox open with its flag up while mail waits, closed otherwise; the mini card's week instead", async () => {
+  const html = async (tag, config, hass) => (await make(tag, config, hass)).shadowRoot.innerHTML;
+  const open = /values="90 373 34;90 373 34;0 373 34;0 373 34"/;
+  assert.match(await html("mailbox-card", MAIL, makeHass({ door: [] })), open);
+  assert.doesNotMatch(await html("mailbox-card", { ...MAIL, animations: false }, makeHass({ door: [] })), /animateTransform/);
+  assert.doesNotMatch(await html("mailbox-mini-card", MAIL, makeHass({ door: [] })), open);
+  assert.match(await html("mailbox-mini-card", { ...MAIL, show_week: false }, makeHass({ door: [] })), open);
+});

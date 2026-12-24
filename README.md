@@ -39,7 +39,7 @@ An illustrated Lovelace card for a **connected mailbox**: the flag goes up when 
 - **Collected**: by the collection door's sensor (opening it collects the mail; the taps it causes on the flap are not mail), or with the **Collected** button, which presses an `input_button` (or sets an `input_datetime` to now)
 - **Parcels expected today** from the [Parcel](https://github.com/juju35/ha-parcel) integration, found by itself: out for delivery, expected or delivered today, with the carrier and the time window
 - **The last 7 days**: a cell per day, red when mail came, its time in the tooltip, and the number of days with mail
-- **Illustrated header**: a village street with the mailbox on its post in front of a picket fence; while mail waits, its door is open on the letters, its red flag is up (rising, animated) and the postman rides away; by day and by night
+- **Illustrated header**: the mailbox on its post, large, in front of the quiet houses of a village street; while mail waits, its door is down on the letters and its red flag is up (rising, animated); by day and by night
 - **Mini card**: since when mail waits (or the last mail) and the parcels as chips, the last 7 days on the banner; its zoom button opens the full card in place
 - **Tap a tile** to open its sensor's history
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
@@ -114,7 +114,7 @@ door: binary_sensor.mailbox_door
 | `door` | string | | The collection door's sensor: opening it collects the mail |
 | `collected` | string | | An `input_button` (pressed) or `input_datetime` (set to now) for the Collected button; its time is a collection |
 | `parcels` | string | the Parcel integration's deliveries sensor | A sensor with a `deliveries` attribute (Parcel's) |
-| `show_week` | boolean | `true` | The last 7 days |
+| `show_week` | boolean | `true` | Both: the last 7 days (mini card: on the header, in place of the mailbox) |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `animations` | boolean | `true` | Both: the flag rising |
