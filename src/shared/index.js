@@ -9,4 +9,7 @@ import "./mailbox.js";
 import "./helpers.js";
 import "./base-card.js";
 import "./mini-cards.js";
+import "./scene-kit.js";
+import "./scene-mailbox.js";
+import "./scene-banner.js";
 import "./common-styles.js";

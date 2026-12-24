@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 - 2026-12-24
+
+### Features
+
+- The header puts the mailbox first: drawn large and in full colour, its door down on the letters and its flag up while mail
+  waits, in front of a quiet street. It was a small one behind a picket fence.
+- Mini card: with `show_week: false`, the mailbox takes the place of the week.
+
+### Fixes
+
+- The picture fades where the text begins, so that a long title or status stays readable over it.
+
 ## 1.1.0 - 2026-12-22
 
 ### Features
