@@ -387,8 +387,8 @@ class MailboxCard extends RcCard {
   }
 
   _bindAfter(root) {
-    for (const b of root.querySelectorAll(".xt[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
-    root.querySelector(".act-collect")?.addEventListener("click", (ev) => {
+    for (const b of root.querySelectorAll(".xt[data-id]") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
+    rcOn(root.querySelector(".act-collect"), "click", (ev) => {
       ev.stopPropagation();
       this._collectNow();
     });
@@ -577,7 +577,7 @@ class MailboxMiniCard extends rcMini(MailboxCard, "mailbox-mini-card", "") {
     this._fill(`lvl-${m.state} bn`, this._banner(m, `<div class="rs">${chips}</div>`, m.none ? "" : status, m.none || c.show_week === false ? "" : this._week(m, " wkm")));
     const root = this.shadowRoot;
     if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
