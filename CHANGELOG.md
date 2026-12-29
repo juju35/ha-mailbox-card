@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-29
 
 ### Features
 - **`house_door`** and **`house_door_delay`**, for a mailbox with a single vibration sensor: when the house door opened or closed in the 3 minutes before, someone of the house collects the mail; otherwise mail has come (#28). Nothing changes without the option.
