@@ -64,6 +64,40 @@ test("events: one delivery per burst, none when the door opens, collections from
   assert.deepEqual(json(ev.collects), [t + 8 * 3600000 + 30000, t + 9 * 3600000]);
 });
 
+test("house door: a vibration just after it moved is a collection, another is mail (#28)", async () => {
+  const t = at(0, 10);
+  const min = 60000;
+  const on = (x) => [{ s: "on", lu: x / 1000 }, { s: "off", lu: (x + 5000) / 1000 }];
+  const hist = {
+    mail: [t, t + 60 * min, t + 120 * min, t + 180 * min].flatMap(on),
+    // Its first state and its way back from unavailable are no move; opened at 59 min, closed at 117, late at 176
+    house: [["off", -60], ["unavailable", -2], ["off", -1], ["on", 59], ["off", 117], ["on", 176]].map(([s, m]) => ({ s, lu: (t + m * min) / 1000 })),
+  };
+  const ev = mb.mbEvents(hist, "mail", undefined, null, { id: "house", delay: 3 * min });
+  assert.deepEqual(json(ev.arrivals), [t, t + 180 * min]);
+  assert.deepEqual(json(ev.collects), [t + 60 * min, t + 120 * min]);
+  assert.equal(mb.mbEvents(hist, "mail", undefined).arrivals.length, 4, "without the option, nothing changes");
+});
+
+test("house door: read with the history, 3 minutes by default, and without a history", async () => {
+  const config = { ...MAIL, door: undefined, house_door: "binary_sensor.front_door" };
+  const card = await make("mailbox-card", config, makeHass());
+  assert.deepEqual(json(card._house()), { id: "binary_sensor.front_door", delay: 180000 });
+  for (const [delay, ms] of [[5, 300000], ["2", 120000], [0, 0], ["", 180000], ["x", 180000], [-1, 180000]]) {
+    card.setConfig({ ...config, house_door_delay: delay });
+    assert.equal(card._house().delay, ms, String(delay));
+  }
+  for (const [ago, state] of [[2, "collected"], [10, "mail"]]) {
+    const hass = makeHass();
+    const mail = NOW - 5 * 60000;
+    hass.states[MAIL.entity] = st(MAIL.entity, "on", {}, new Date(mail).toISOString());
+    hass.states[config.house_door] = st(config.house_door, "off", {}, new Date(mail - ago * 60000).toISOString());
+    for (const [id, at0] of [[MAIL.entity, mail], [config.house_door, mail - ago * 60000]]) hass.states[id].last_changed = new Date(at0).toISOString();
+    delete hass.callWS;
+    assert.equal((await make("mailbox-card", config, hass))._items.state, state, `${ago} min`);
+  }
+});
+
 test("parcels: out for delivery, expected or delivered today", () => {
   const p = mb.mbParcels(makeHass().states["sensor.parcel_deliveries"], NOW);
   assert.deepEqual(json(p.map((x) => [x.name, x.status])), [

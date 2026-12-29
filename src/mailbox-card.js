@@ -126,7 +126,7 @@ class MailboxCard extends RcCard {
   // The last 7 days of the mail and door sensors, from the history.
   async _fetch() {
     const h = this._hass;
-    const ids = [this._mailId(), this._config.door].filter(Boolean);
+    const ids = [this._mailId(), this._config.door, this._config.house_door].filter(Boolean);
     if (!h?.callWS || this._busy || !ids.length) return;
     this._busy = true;
     const now = Date.now();
@@ -193,6 +193,14 @@ class MailboxCard extends RcCard {
     return Number.isFinite(t) ? t : null;
   }
 
+  // The house door and how long before the mail sensor it counts (ms).
+  _house() {
+    const { house_door: id, house_door_delay: delay } = this._config;
+    if (!id) return null;
+    const n = delay == null || delay === "" ? NaN : Number(delay);
+    return { id, delay: (n >= 0 ? n : MB_HOUSE_DELAY) * 60000 };
+  }
+
   // The mail: deliveries and collections, the state, the week and the parcels.
   _collect() {
     const h = this._hass;
@@ -200,17 +208,22 @@ class MailboxCard extends RcCard {
     const now = Date.now();
     const id = this._mailId();
     const st = id ? h.states[id] : undefined;
-    const ids = [id, c.door].filter(Boolean);
+    const ids = [id, c.door, c.house_door].filter(Boolean);
+    const house = this._house();
     // Fetched at first, every MB_REFRESH, and when a sensor changes.
     if (h.callWS && !this._busy && ids.length && (!this._ws || this._ws.key !== this._key(ids))) this._fetch();
     const helper = this._helperTime();
     let ev;
-    if (this._ws?.hist) ev = mbEvents(this._ws.hist, id, c.door, helper);
+    if (this._ws?.hist) ev = mbEvents(this._ws.hist, id, c.door, helper, house);
     else {
       // No history: the sensors' last changes.
       const door = c.door && h.states[c.door];
       const collects = [door?.state === "on" ? Date.parse(door.last_changed) : null, helper].filter((x) => Number.isFinite(x));
-      ev = { arrivals: st?.state === "on" ? [Date.parse(st.last_changed)] : [], collects };
+      const t = st?.state === "on" ? Date.parse(st.last_changed) : null;
+      const moved = house ? Date.parse(h.states[house.id]?.last_changed) : NaN;
+      const ours = t != null && moved <= t && t - moved <= house.delay;
+      if (ours) collects.push(t);
+      ev = { arrivals: t != null && !ours ? [t] : [], collects };
     }
     const lastA = ev.arrivals.at(-1) ?? null;
     const lastC = ev.collects.length ? Math.max(...ev.collects) : null;
@@ -218,9 +231,9 @@ class MailboxCard extends RcCard {
     let state;
     if (!id) state = "none";
     else if (!st || ["unavailable", "unknown"].includes(st.state)) state = "offline";
-    // Without a door sensor nor a `collected` helper nothing tells the mail was collected: it counts as collected at
+    // Without a door sensor (the box's or the house's) nor a `collected` helper nothing tells the mail was collected: it counts as collected at
     // midnight, the box empty again the next day.
-    else if (lastA != null && (lastC == null || lastA > lastC) && (c.door || c.collected || lastA >= d0)) state = "mail";
+    else if (lastA != null && (lastC == null || lastA > lastC) && (c.door || c.house_door || c.collected || lastA >= d0)) state = "mail";
     else if (lastC != null && lastC >= d0) state = "collected";
     else state = "empty";
     const week = Array.from({ length: 7 }, (_, i) => {
@@ -531,6 +544,8 @@ const mbSchema = (booleans) => (lang) => [
   { name: "title", selector: { text: {} } },
   { name: "navigation_path", selector: { navigation: {} } },
   { name: "door", selector: { entity: { domain: "binary_sensor" } } },
+  { name: "house_door", selector: { entity: { domain: "binary_sensor" } } },
+  { name: "house_door_delay", default: MB_HOUSE_DELAY, selector: { number: { min: 1, max: 30, step: 1, mode: "box" } } },
   { name: "collected", selector: { entity: { domain: ["input_button", "input_datetime"] } } },
   { name: "parcels", selector: { entity: { domain: "sensor" } } },
   ...rcBooleans(...booleans),
@@ -541,7 +556,7 @@ const mbSchema = (booleans) => (lang) => [
   ...rcAdvanced(MB_I18N, lang, "language"),
 ];
 
-const MB_HELPERS = ["entity", "title", "door", "collected", "parcels", "zoom", "language"];
+const MB_HELPERS = ["entity", "title", "door", "house_door", "house_door_delay", "collected", "parcels", "zoom", "language"];
 
 const MailboxCardEditor = rcEditor({
   card: MailboxCard,

@@ -12,6 +12,9 @@ export const MB_DEBOUNCE = 10 * 60 * 1000;
 export const MB_NEAR = 2 * 60 * 1000;
 export const MB_DAY = 24 * 3600 * 1000;
 
+// How long before the mail sensor turns on the house door counts, in minutes, without `house_door_delay`.
+export const MB_HOUSE_DELAY = 3;
+
 // The midnight `offset` days from the day of `t`, in the browser's time zone.
 export const mbDay = (t, offset = 0) => {
   const d = new Date(t);
@@ -37,11 +40,30 @@ export const mbOns = (list) => {
   return out;
 };
 
+// The times (ms) a door opened or closed: not its first state, nor its way back from unavailable.
+export const mbMoves = (list) => {
+  const out = [];
+  let prev = null;
+  for (const x of list || []) {
+    const s = x.s ?? x.state;
+    if (s !== "on" && s !== "off") continue;
+    const t = x.lu != null ? x.lu * 1000 : x.lc != null ? x.lc * 1000 : Date.parse(x.last_changed || x.last_updated);
+    if (prev !== null && s !== prev && Number.isFinite(t)) out.push(t);
+    prev = s;
+  }
+  return out;
+};
+
 // The deliveries and the collections: the mail sensor's turns on, one per MB_DEBOUNCE and none close to a
-// collection; the collections are the door's turns on and `collected` (the helper's time).
-export const mbEvents = (history, mailId, doorId, collected = null) => {
+// collection; the collections are the door's turns on and `collected` (the helper's time). With `house` ({ id, delay }
+// in ms), a turn on shortly after the house door opened or closed is someone collecting the mail.
+export const mbEvents = (history, mailId, doorId, collected = null, house = null) => {
   const collects = mbOns(history?.[doorId]);
   if (collected != null) collects.push(collected);
+  if (house) {
+    const moves = mbMoves(history?.[house.id]);
+    collects.push(...mbOns(history?.[mailId]).filter((t) => moves.some((m) => m <= t && t - m <= house.delay)));
+  }
   collects.sort((a, b) => a - b);
   const arrivals = [];
   for (const t of mbOns(history?.[mailId])) {

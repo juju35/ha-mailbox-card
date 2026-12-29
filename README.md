@@ -36,7 +36,7 @@ An illustrated Lovelace card for a **connected mailbox**: the flag goes up when 
 
 - **The flag goes up** when mail comes: the mail sensor (an opening, vibration or motion sensor on the flap) turning on is a delivery; taps within 10 minutes make one delivery
 - **Arrived at**, and how long it has been waiting: *Not collected yet · 5 h ago*
-- **Collected**: by the collection door's sensor (opening it collects the mail; the taps it causes on the flap are not mail), or with the **Collected** button, which presses an `input_button` (or sets an `input_datetime` to now)
+- **Collected**: by the collection door's sensor (opening it collects the mail; the taps it causes on the flap are not mail), by the [house door](#how-it-works) opened just before with a single vibration sensor, or with the **Collected** button, which presses an `input_button` (or sets an `input_datetime` to now)
 - **Parcels expected today** from the [Parcel](https://github.com/juju35/ha-parcel) integration, found by itself: out for delivery, expected or delivered today, with the carrier and the time window
 - **The last 7 days**: a cell per day, red when mail came, its time in the tooltip, and the number of days with mail
 - **Illustrated header**: the mailbox on its post, large, in front of the quiet houses of a village street; while mail waits, its door is down on the letters and its red flag is up (rising, animated); by day and by night
@@ -98,6 +98,12 @@ entity: binary_sensor.mailbox_flap
 door: binary_sensor.mailbox_door
 collected: input_button.mail_collected
 
+# A single vibration sensor: the house door tells who touched the mailbox
+type: custom:mailbox-card
+entity: binary_sensor.mailbox_vibration
+house_door: binary_sensor.front_door
+house_door_delay: 3
+
 # Two lines on a phone dashboard
 type: custom:mailbox-mini-card
 entity: binary_sensor.mailbox_vibration
@@ -112,6 +118,8 @@ door: binary_sensor.mailbox_door
 | `show_subtitle` | boolean | `true` | Both: the time the mail came (or was collected) under the title |
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `door` | string | | The collection door's sensor: opening it collects the mail |
+| `house_door` | string | | The house door's sensor, for a mailbox with a single vibration sensor: opened or closed shortly before the mail sensor turns on, the mail is collected; otherwise mail has come |
+| `house_door_delay` | number | `3` | With `house_door`: how long before, in minutes |
 | `collected` | string | | An `input_button` (pressed) or `input_datetime` (set to now) for the Collected button; its time is a collection |
 | `parcels` | string | the Parcel integration's deliveries sensor | A sensor with a `deliveries` attribute (Parcel's) |
 | `show_week` | boolean | `true` | Both: the last 7 days (mini card: on the header, in place of the mailbox) |
@@ -152,7 +160,8 @@ door: binary_sensor.mailbox_door
 - **Deliveries**: the mail sensor's turns on over the last 7 days (`history/history_during_period`, fetched at first, every 5 minutes and when a sensor changes), one per 10 minutes, none within 2 minutes of a collection
 - **Collections**: the door's turns on, and the `collected` helper's time (an `input_button`'s state, an `input_datetime`'s timestamp)
 - **State**: *Mail* when the last delivery came after the last collection; *Collected* when the mail was collected today; else *Empty*, with the last mail
-- **Without `door` nor `collected`**: nothing tells the mail was collected, so it counts as collected at midnight: *Mail* until the end of the day, *Empty* the next day
+- **House door** (`house_door`): the mail sensor turning on within `house_door_delay` minutes after the house door opened or closed is a collection. A postman who comes just after someone left is taken for one: keep the delay short
+- **Without `door`, `house_door` nor `collected`**: nothing tells the mail was collected, so it counts as collected at midnight: *Mail* until the end of the day, *Empty* the next day
 - **Without the history** (no recorder): the mail sensor on is mail since its last change
 - **Parcels**: the deliveries of `parcels` (else the Parcel integration's sensor) out for delivery, or expected today
 - **Refresh**: the card redraws on each change of its sensors; the last 7 days are fetched again every 5 minutes and when a sensor changes
